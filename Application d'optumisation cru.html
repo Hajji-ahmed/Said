@@ -1,0 +1,1808 @@
+  <!DOCTYPE html>
+  <html lang="fr">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRU Optimizer — Holcim Oujda</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+/* ============================================================
+   CRU Optimizer — Modern professional skin
+   Background image preserved + report-friendly readability
+   ============================================================ */
+:root {
+  --holcim-green:       #0f8f43;
+  --holcim-green-dark:  #06612c;
+  --holcim-green-soft:  #e8f6ee;
+  --holcim-green-glow:  rgba(15, 143, 67, 0.20);
+  --holcim-gray:        #475569;
+  --holcim-gray-light:  #94a3b8;
+  --holcim-white:       #ffffff;
+
+  --surface:            rgba(255, 255, 255, 0.94);
+  --surface-strong:     rgba(255, 255, 255, 0.98);
+  --surface-soft:       rgba(246, 250, 247, 0.94);
+  --surface-green:      rgba(232, 246, 238, 0.96);
+  --glass-bg:           rgba(255, 255, 255, 0.92);
+  --glass-bg-strong:    rgba(255, 255, 255, 0.98);
+  --glass-border:       rgba(15, 23, 42, 0.10);
+  --glass-border-hover: rgba(15, 143, 67, 0.34);
+  --glass-shadow:       0 20px 55px rgba(15, 23, 42, 0.14);
+  --glass-blur:         blur(18px);
+
+  --text-primary:       #14211a;
+  --text-secondary:     #44534b;
+  --text-muted:         #6b7a71;
+
+  --ok:                 #138a43;
+  --ok-bg:              #e9f8ef;
+  --warn:               #b7791f;
+  --warn-bg:            #fff6df;
+  --err:                #c2413b;
+  --err-bg:             #fff0ee;
+
+  --font-display:       'Barlow Condensed', 'Inter', sans-serif;
+  --font-body:          'Inter', 'Barlow', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:          'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: #eef5ef;
+  background-image: url('https://www.swissinfo.ch/content/wp-content/uploads/sites/13/2025/09/609659350_highres.jpg?ver=172b1456');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 10%, rgba(255,255,255,0.78) 0, rgba(255,255,255,0.42) 30%, transparent 58%),
+    linear-gradient(135deg, rgba(249,252,250,0.90) 0%, rgba(241,248,243,0.78) 42%, rgba(220,234,223,0.62) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.58) 34%, rgba(255,255,255,0.32) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 36px;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+.logo-wrap { display: flex; flex-direction: column; line-height: 1.1; min-width: 205px; }
+.logo-main {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+.logo-main span { color: var(--holcim-green); text-shadow: none; }
+.logo-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.header-divider { width: 1px; height: 38px; background: rgba(15, 23, 42, 0.12); }
+.hbadges { display: flex; gap: 10px; flex: 1; flex-wrap: wrap; align-items: center; }
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.78);
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.badge.t { background: var(--surface-green); border-color: rgba(15,143,67,0.18); }
+.badge.t span { color: var(--text-primary); }
+.badge.status-ok   { border-color: rgba(19,138,67,0.34); color: var(--ok); background: var(--ok-bg); }
+.badge.status-warn { border-color: rgba(183,121,31,0.34); color: var(--warn); background: var(--warn-bg); }
+.badge.status-bad  { border-color: rgba(194,65,59,0.34); color: var(--err); background: var(--err-bg); }
+#adminBtn {
+  color: var(--holcim-green-dark) !important;
+  background: var(--surface-green) !important;
+  border-color: rgba(15,143,67,0.24) !important;
+  box-shadow: 0 8px 20px rgba(15, 143, 67, 0.12);
+}
+
+/* Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+  position: relative;
+  z-index: 1;
+}
+.sidebar {
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-right: 1px solid rgba(15, 23, 42, 0.10);
+  padding: 28px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 72px;
+  height: calc(100vh - 72px);
+  overflow-y: auto;
+}
+.sidebar-section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 10px 12px 12px;
+  margin-top: 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-left: 3px solid transparent;
+  border-radius: 12px;
+  transition: all 0.22s ease;
+  user-select: none;
+  letter-spacing: 0.01em;
+}
+.nav-item i { font-size: 19px; opacity: 0.82; transition: all 0.22s; }
+.nav-item:hover {
+  color: var(--text-primary);
+  background: rgba(15, 143, 67, 0.07);
+  transform: translateX(2px);
+}
+.nav-item.active {
+  color: var(--holcim-green-dark);
+  border-left-color: var(--holcim-green);
+  background: linear-gradient(90deg, rgba(15,143,67,0.16) 0%, rgba(255,255,255,0.78) 92%);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(15,143,67,0.10);
+}
+.nav-item.active i { color: var(--holcim-green); opacity: 1; filter: none; }
+.nav-sep { height: 1px; background: rgba(15, 23, 42, 0.08); margin: 14px 12px; }
+.sidebar-brand {
+  margin-top: auto;
+  padding: 20px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  opacity: 1;
+}
+.sidebar-brand-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: var(--holcim-green-dark);
+  text-transform: uppercase;
+}
+.sidebar-brand-sub { font-size: 12px; color: var(--text-muted); }
+
+.main {
+  width: 100%;
+  max-width: 1180px;
+  padding: 38px 42px 70px;
+  overflow-y: auto;
+}
+.pane { display: none; }
+.pane.active { display: block; animation: slideUp 0.35s cubic-bezier(0.2,0.8,0.2,1); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.slabel {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.055em;
+  color: var(--holcim-green-dark);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-shadow: none;
+}
+.slabel::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(15,143,67,0.45), transparent); }
+
+/* Cards / sections */
+.card, .card[style] {
+  background: transparent !important; /* Modifié pour être transparent */
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border-radius: var(--r-lg);
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  box-shadow: none; /* L'ombre est retirée pour un rendu plat et transparent */
+  transition: transform 0.22s ease, border-color 0.22s ease;
+  color: var(--text-primary) !important;
+}
+.card:hover { border-color: rgba(15,143,67,0.22) !important; box-shadow: 0 24px 65px rgba(15, 23, 42, 0.17); }
+.card-title, .card-title[style] {
+  font-family: var(--font-display);
+  font-size: 18px !important;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--text-primary) !important;
+  margin-bottom: 20px !important;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10) !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title .dot, .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--holcim-green);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 6px rgba(15,143,67,0.10);
+}
+.card div[style*="color:var(--text-secondary)"] { color: var(--text-secondary) !important; }
+
+/* Materials */
+.mats-list { display: flex; flex-direction: column; gap: 12px; }
+.mat-card {
+  background: rgba(255,255,255,0.90);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.22s ease;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+.mat-card.active-mat { border-left: 5px solid var(--holcim-green); }
+.mat-card.inactive-mat { opacity: 0.70; border-left: 5px solid transparent; }
+.mat-card:hover { border-color: rgba(15,143,67,0.25); transform: translateY(-1px); }
+.mat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.tog {
+  width: 42px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: all 0.25s;
+  outline: none;
+}
+.tog.on  { background: var(--holcim-green); box-shadow: 0 6px 18px rgba(15,143,67,0.24); }
+.tog.off { background: #cbd5e1; }
+.tog::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.25s;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.24);
+}
+.tog.on::after  { left: 23px; }
+.tog.off::after { left: 3px; }
+.mat-label {
+  font-size: 15px;
+  font-weight: 700;
+  flex: 1;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  text-shadow: none;
+}
+.cdot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.exp-btn {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  background: var(--surface-soft);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 8px;
+  padding: 6px 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.18s;
+}
+.exp-btn:hover { color: var(--holcim-green-dark); background: var(--holcim-green-soft); border-color: rgba(15,143,67,0.20); }
+.mat-body {
+  padding: 18px 20px 22px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  display: none;
+  background: rgba(248, 252, 249, 0.96);
+}
+.mat-body.open { display: block; }
+.name-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.name-row label { font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); min-width: 50px; font-weight: 700; }
+.add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border: 1px dashed rgba(15,143,67,0.35);
+  border-radius: 14px;
+  cursor: pointer;
+  color: var(--holcim-green-dark);
+  font-size: 13px;
+  background: rgba(232,246,238,0.82);
+  width: 100%;
+  transition: all 0.2s;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  margin-top: 14px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.add-btn:hover { border-color: var(--holcim-green); background: var(--holcim-green-soft); transform: translateY(-1px); }
+
+/* Targets and inputs */
+.target-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.target-block {
+  background: var(--surface-soft);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 16px;
+  padding: 18px;
+  transition: all 0.2s;
+}
+.target-block:hover { border-color: rgba(15,143,67,0.24); background: #fff; }
+.target-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  color: var(--holcim-green-dark);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.target-inputs { display: flex; gap: 10px; }
+.t-inp { flex: 1; }
+.t-inp label,
+.chem-field label {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+input[type=number], input[type=text], select, textarea {
+  width: 100%;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  font-size: 13px;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono);
+  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--holcim-green) !important;
+  box-shadow: 0 0 0 4px rgba(15,143,67,0.12);
+  background: #fff !important;
+}
+.chem-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.chem-field { display: flex; flex-direction: column; gap: 4px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  transition: all 0.2s;
+  letter-spacing: 0.015em;
+}
+.btn:hover { background: var(--surface-soft); border-color: rgba(15,143,67,0.25); transform: translateY(-1px); }
+.btn-primary, .btn-run {
+  background: linear-gradient(135deg, var(--holcim-green), #13a553) !important;
+  color: #fff !important;
+  border: none !important;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  box-shadow: 0 14px 28px rgba(15,143,67,0.24);
+}
+.btn-primary:hover, .btn-run:hover { box-shadow: 0 16px 34px rgba(15,143,67,0.30); transform: translateY(-2px); }
+.btn-run {
+  font-size: 15px;
+  font-family: var(--font-display);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 14px 34px;
+}
+.btn-run:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-sm { padding: 7px 13px; font-size: 12px; }
+.btn-del { color: var(--err); border-color: rgba(194,65,59,0.28); background: #fff; }
+.btn-del:hover { background: var(--err-bg); border-color: var(--err); }
+.btn-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+
+/* Metrics / results */
+.metrics-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
+.metric-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 20px;
+  padding: 24px 18px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+.metric-card.ok  { border-color: rgba(19,138,67,0.35); background: linear-gradient(180deg, #fff 0%, var(--ok-bg) 100%); }
+.metric-card.bad { border-color: rgba(194,65,59,0.35); background: linear-gradient(180deg, #fff 0%, var(--err-bg) 100%); }
+.metric-lbl {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.metric-val { font-family: var(--font-mono); font-size: 42px; font-weight: 700; line-height: 1; margin-bottom: 10px; }
+.metric-card.ok .metric-val { color: var(--ok); }
+.metric-card.bad .metric-val { color: var(--err); }
+.metric-sub { font-size: 12px; color: var(--text-muted); }
+.metric-delta { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; margin-top: 10px; padding: 4px 9px; border-radius: 999px; }
+.metric-card.ok .metric-delta { background: rgba(19,138,67,0.12); color: var(--ok); }
+.metric-card.bad .metric-delta { background: rgba(194,65,59,0.12); color: var(--err); }
+.sbanner {
+  border-radius: 16px;
+  padding: 16px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid;
+  background: #fff;
+}
+.sbanner.ok   { border-color: rgba(19,138,67,0.28); color: var(--ok); background: var(--ok-bg); }
+.sbanner.warn { border-color: rgba(183,121,31,0.28); color: var(--warn); background: var(--warn-bg); }
+.sbanner.bad  { border-color: rgba(194,65,59,0.28); color: var(--err); background: var(--err-bg); }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; overflow: hidden; }
+.tbl th {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 12px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.11);
+  background: rgba(248, 252, 249, 0.96);
+}
+.tbl td { padding: 12px 12px; border-bottom: 1px solid rgba(15, 23, 42, 0.07); color: var(--text-primary); vertical-align: middle; }
+.tbl tr:hover td { background: rgba(232,246,238,0.35); }
+.tbl .num { font-family: var(--font-mono); }
+.info, .info[style] {
+  background: var(--surface-green) !important;
+  border: 1px solid rgba(15,143,67,0.22) !important;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--holcim-green-dark) !important;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+.warn-info { background: var(--warn-bg) !important; border-color: rgba(183,121,31,0.25) !important; color: var(--warn) !important; }
+.ok-info { background: var(--ok-bg) !important; border-color: rgba(19,138,67,0.25) !important; color: var(--ok) !important; }
+.formula {
+  background: #f8fcf9;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 16px;
+  padding: 18px 20px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 2.2;
+}
+.formula span { color: var(--holcim-green-dark); font-weight: 700; }
+.formula .hl  { color: var(--warn); }
+.prog-wrap { margin-top: 20px; }
+.prog-label { font-size: 12px; font-family: var(--font-mono); color: var(--text-secondary); margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 700; }
+.prog-bar { height: 8px; background: rgba(15, 23, 42, 0.08); border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--holcim-green), #38b66b); border-radius: 999px; transition: width 0.3s; box-shadow: 0 0 12px rgba(15,143,67,0.30); }
+.bounds-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.08); }
+.bounds-name { font-size: 14px; font-weight: 700; min-width: 170px; display: flex; align-items: center; gap: 9px; color: var(--text-primary); }
+.bounds-inp { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); font-weight: 700; }
+.bounds-inp input { width: 78px; }
+.mode-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.mode-btn {
+  padding: 10px 18px;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  transition: all 0.2s;
+}
+.mode-btn:hover { border-color: rgba(15,143,67,0.25); color: var(--text-primary); }
+.mode-btn.active { border-color: rgba(15,143,67,0.38); color: var(--holcim-green-dark); background: var(--surface-green); box-shadow: 0 8px 18px rgba(15,143,67,0.10); }
+.chart-wrap {
+  position: relative;
+  height: 340px;
+  margin: 16px 0 0;
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.7);
+}
+.chart-wrap canvas { background: #fff; border-radius: 12px; }
+.export-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 16px 18px;
+  background: var(--surface-soft);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 16px;
+}
+.export-label { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 17px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: var(--font-body);
+  border: 1px solid rgba(15,143,67,0.28);
+  background: #ffffff;
+  color: var(--holcim-green-dark);
+}
+.btn-export:hover { background: var(--holcim-green-soft); border-color: var(--holcim-green); transform: translateY(-1px); }
+
+/* Overlay, modals, login */
+#exportOverlay { display: none; position: fixed; inset: 0; background: rgba(247,252,249,0.88); z-index: 9998; align-items: center; justify-content: center; flex-direction: column; gap: 16px; backdrop-filter: blur(10px); }
+#exportOverlay.show { display: flex; }
+.export-spinner { width: 52px; height: 52px; border: 4px solid rgba(15,143,67,0.16); border-top-color: var(--holcim-green); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.export-msg { font-family: var(--font-mono); font-size: 14px; color: var(--holcim-green-dark); font-weight: 700; }
+#printArea { position: fixed; left: -9999px; top: 0; width: 794px; background: #fff; font-family: var(--font-body); font-size: 13px; color: #1a2e1d; padding: 40px; z-index: -1; }
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(20,33,26,0.96); border: 1px solid rgba(15,143,67,0.55); color: #e9f8ef; font-family: var(--font-mono); font-size: 13px; padding: 12px 22px; border-radius: 12px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; box-shadow: 0 16px 34px rgba(15,23,42,0.22); }
+#histSaveModal, #adminPanel { position: fixed; inset: 0; z-index: 8000; display: none; align-items: center; justify-content: center; }
+#histSaveModal.show, #adminPanel.show { display: flex; }
+.hist-modal-overlay, .adm-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.34); backdrop-filter: blur(10px); }
+.hist-modal-box, .adm-modal {
+  position: relative;
+  z-index: 1;
+  background: rgba(255,255,255,0.98);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: var(--r-lg);
+  padding: 30px 32px;
+  box-shadow: 0 34px 80px rgba(15,23,42,0.24);
+  width: 440px;
+  color: var(--text-primary);
+}
+.adm-modal { width: 660px; max-width: 96vw; max-height: 88vh; overflow-y: auto; }
+#histSaveModal [style*="color:#fff"], #adminPanel [style*="color:#fff"], .hist-modal-box [style*="color:#fff"], .adm-modal [style*="color:#fff"] { color: var(--text-primary) !important; }
+#histSaveModal [style*="color:var(--text-muted)"], #adminPanel [style*="color:var(--text-muted)"] { color: var(--text-muted) !important; }
+
+#loginScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #07120c;
+  background-image: url('https://www.swissinfo.ch/content/wp-content/uploads/sites/13/2025/09/609659350_highres.jpg?ver=172b1456');
+  background-size: cover;
+  background-position: center;
+}
+#loginScreen::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(5,15,10,0.86) 0%, rgba(5,26,14,0.72) 45%, rgba(240,248,243,0.38) 100%); }
+.login-box { position: relative; z-index: 1; width: 400px; background: rgba(255,255,255,0.92); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.65); border-radius: 26px; padding: 46px 42px 40px; box-shadow: 0 34px 90px rgba(0,0,0,0.30); }
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo-main { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing:0.045em; }
+.login-logo-main span { color: var(--holcim-green); }
+.login-field { margin-bottom: 16px; }
+.login-field label { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; font-weight: 800; letter-spacing:0.06em; }
+.login-input-wrap input { width: 100%; background: #fff !important; border: 1px solid rgba(15,23,42,0.14) !important; border-radius: 12px !important; padding: 13px 14px !important; color: var(--text-primary) !important; font-family: var(--font-mono); outline: none; transition: 0.18s; }
+.login-input-wrap input:focus { border-color: var(--holcim-green) !important; box-shadow: 0 0 0 4px rgba(15,143,67,0.12); }
+.login-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--holcim-green), #13a553); border: none; border-radius: 14px; color: #fff; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.24s; margin-top: 12px; letter-spacing:0.08em; box-shadow: 0 18px 34px rgba(15,143,67,0.26); }
+.login-btn:hover { transform: translateY(-1px); box-shadow: 0 22px 40px rgba(15,143,67,0.32); }
+#eyeBtn { color: var(--text-muted) !important; }
+#appWrapper { display: none; }
+#appWrapper.unlocked { display: block; animation: appReveal 0.45s cubic-bezier(0.22,1,0.36,1); }
+@keyframes appReveal { from { opacity:0; filter: blur(4px); } to { opacity:1; filter: blur(0); } }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.35); }
+::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--holcim-green); }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; top: 0; height: auto; flex-direction: row; flex-wrap: wrap; padding: 14px; }
+  .sidebar-section-label, .sidebar-brand, .nav-sep { display: none; }
+  .nav-item { flex: 1 1 180px; }
+  .main { padding: 24px 18px 48px; }
+  .target-grid, .metrics-row, .chem-grid { grid-template-columns: 1fr; }
+  .header { padding: 12px 18px; gap: 14px; }
+  .header-divider { display: none; }
+}
+
+@media print {
+  body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
+  .header, .sidebar { display: none !important; }
+  .layout { display: block; }
+  .main { max-width: none; padding: 0; }
+  .card {
+  background: transparent !important; /* Rendu transparent ici aussi */
+}
+}
+
+
+
+/* ============================================================
+   VISIBILITY + TYPOGRAPHY ENHANCEMENTS v2
+   ============================================================ */
+body {
+  font-size: 16px !important;
+  line-height: 1.72 !important;
+}
+body::before {
+  background:
+    radial-gradient(circle at 18% 10%, rgba(255,255,255,0.58) 0, rgba(255,255,255,0.24) 30%, transparent 56%),
+    linear-gradient(138deg, rgba(252,254,252,0.56) 0%, rgba(245,250,246,0.34) 42%, rgba(231,241,234,0.18) 100%) !important;
+}
+body::after {
+  background: linear-gradient(90deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.30) 34%, rgba(255,255,255,0.10) 100%) !important;
+}
+
+.header {
+  min-height: 80px !important;
+  padding: 14px 40px !important;
+  background: rgba(255,255,255,0.78) !important;
+}
+.logo-main {
+  font-size: 32px !important;
+  letter-spacing: 0.06em !important;
+}
+.logo-sub {
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+}
+.badge {
+  font-size: 12px !important;
+  padding: 8px 15px !important;
+}
+
+.layout {
+  grid-template-columns: 270px 1fr !important;
+}
+.sidebar {
+  background: rgba(255,255,255,0.70) !important;
+}
+.sidebar-section-label {
+  font-size: 11px !important;
+}
+.nav-item {
+  font-size: 15px !important;
+  padding: 13px 15px !important;
+}
+.nav-item i {
+  font-size: 20px !important;
+}
+
+.main {
+  max-width: 1240px !important;
+  padding: 42px 46px 76px !important;
+}
+.slabel {
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.045em !important;
+  margin-bottom: 24px !important;
+}
+.card-title, .card-title[style] {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.035em !important;
+}
+.card-title .dot { width: 10px !important; height: 10px !important; }
+.card,
+.metric-card,
+.target-block,
+.mat-card,
+.chart-wrap,
+.export-bar,
+.info,
+.formula,
+.sbanner,
+.tbl,
+.login-box {
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+.metric-card,
+.target-block,
+.mat-card,
+.chart-wrap,
+.export-bar,
+.formula,
+.info,
+.sbanner,
+.login-box {
+  background: rgba(255,255,255,0.84) !important;
+}
+.card {
+  background: rgba(255,255,255,0.86) !important;
+}
+
+p, li, td, .info, .formula, .sbanner, .metric-sub, .bounds-name, .bounds-inp, .name-row label {
+  font-size: 15px !important;
+}
+.mat-label {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+.mat-header {
+  padding: 16px 20px !important;
+}
+.mat-body {
+  padding: 18px 22px 26px !important;
+}
+.target-name {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+.t-inp label,
+.chem-field label,
+.sidebar-brand-sub,
+.prog-label,
+.export-label,
+.metric-lbl,
+.tbl th,
+.bounds-inp,
+.login-field label {
+  font-size: 12px !important;
+}
+.metric-lbl {
+  letter-spacing: 0.10em !important;
+}
+.metric-val {
+  font-size: 46px !important;
+}
+input[type=number], input[type=text], input[type=password], select, textarea {
+  font-size: 14px !important;
+  padding: 12px 13px !important;
+}
+.btn {
+  font-size: 14px !important;
+  padding: 11px 20px !important;
+}
+.btn-run, .btn-primary {
+  font-size: 15px !important;
+  padding: 13px 24px !important;
+}
+.tbl th {
+  padding: 13px 12px !important;
+}
+.tbl td {
+  font-size: 14px !important;
+  padding: 13px 12px !important;
+}
+.chart-wrap {
+  height: 330px !important;
+}
+.login-logo-main {
+  font-size: 42px !important;
+}
+
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr !important; }
+  .sidebar { position: relative !important; top: 0px !important; height: auto !important; }
+}
+
+</style>
+  </head>
+  <body>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-main">CRU <span>Optimizer</span></div>
+        <div style="font-family: 'JetBrains Mono'; font-size: 10px; color: #000000f5; text-transform: uppercase; margin-top: 6px;"/div>Holcim Oujda — Contrôle Qualité</div>
+        <div style="width: 48px; height: 2px; background: var(--holcim-green); margin: 16px auto 0;"></div>
+      </div>
+
+      <div class="login-field">
+        <label>Identifiant</label>
+        <div class="login-input-wrap">
+          <input type="text" id="loginUser" placeholder="nom d'utilisateur" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label>Mot de passe</label>
+        <div class="login-input-wrap" style="position:relative">
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button onclick="togglePwd()" id="eyeBtn" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:rgba(255,255,255,0.4); cursor:pointer;">👁</button>
+        </div>
+      </div>
+
+      <div id="loginError" style="display:none; color:var(--err); font-size:12px; text-align:center; font-family:monospace; margin-bottom:12px;">Identifiant IME incorrect</div>
+      <div id="loginAttempts" style="display:none; color:var(--warn); font-size:11px; text-align:center; font-family:monospace; margin-bottom:12px;"></div>
+
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Connexion</button>
+    </div>
+  </div>
+
+  <div id="appWrapper">
+
+  <div id="toast"></div>
+
+  <div id="exportOverlay">
+    <div class="export-spinner"></div>
+    <div class="export-msg" id="exportMsg">Génération en cours...</div>
+  </div>
+
+  <div id="printArea"></div>
+
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-main">CRU <span>Optimizer</span></div>
+      <div class="logo-sub">Holcim Oujda — Contrôle Qualité</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="hbadges">
+      <div class="badge t"><span id="hLSF">LSF : 111 ± 1</span></div>
+      <div class="badge t"><span id="hSM">SM : 2.6 ± 0.2</span></div>
+      <div class="badge t"><span id="hAM">AM : 1.9 ± 0.2</span></div>
+      <div class="badge" id="hStatus">—</div>
+      <button id="adminBtn" onclick="openAdmin()" style="display:none;margin-left:auto;align-items:center;gap:7px;padding:7px 16px;border-radius:20px;border:1px solid rgba(0,132,61,0.5);background:rgba(0,132,61,0.12);color:#5DD68C;font-family:var(--font-mono);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.06em;">⚙ ADMIN</button>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="sidebar">
+      <div class="sidebar-section-label">Configuration</div>
+      <div class="nav-item active" onclick="goTab(0)" id="nav0"><i class="ph ph-sketch-logo"></i> Matières</div>
+      <div class="nav-item" onclick="goTab(1)" id="nav1"><i class="ph ph-microscope"></i> Analyses</div>
+      <div class="nav-item" onclick="goTab(2)" id="nav2"><i class="ph ph-gear"></i> Optimisation</div>
+      <div class="nav-sep"></div>
+      <div class="sidebar-section-label">Résultats</div>
+      <div class="nav-item" onclick="goTab(3)" id="nav3"><i class="ph ph-git-merge"></i> Solution optimale</div>
+      <div class="nav-item" onclick="goTab(4)" id="nav4"><i class="ph ph-star"></i> Top 10 solutions</div>
+      <div class="nav-item" onclick="goTab(5)" id="nav5"><i class="ph ph-chart-line-up"></i> Graphiques</div>
+      <div class="nav-item" onclick="goTab(6)" id="nav6"><i class="ph ph-clock-counter-clockwise"></i> Historique</div>
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-name">Holcim</div>
+        <div class="sidebar-brand-sub">Oujda, Maroc</div>
+      </div>
+    </nav>
+
+    <main class="main">
+
+      <div id="p0" class="pane active">
+        <div class="slabel">Étape 01 — Configuration des matières</div>
+
+        <div class="card" style="background:rgba(0,0,0,0.4); padding:20px; border:1px solid rgba(255,255,255,0.05);">
+          <div class="card-title" style="border:none; margin-bottom:8px;"><span class="dot"></span>Matières premières</div>
+          <div style="font-size:13px; color:var(--text-secondary); margin-bottom:24px;">
+            Toutes les matières sont librement activables / désactivables. Renommez chaque matière selon votre nomenclature interne.
+            Utilisez le bouton <strong>+ Ajouter</strong> pour créer autant de matières que nécessaire. Au moins 2 doivent être actives.
+          </div>
+          
+          <div class="mats-list" id="matsList"></div>
+          
+          <button class="add-btn" onclick="addMaterial()">
+            <i class="ph ph-plus" style="font-size:16px;"></i> Ajouter une nouvelle matière
+          </button>
+          <div style="margin-top:10px;text-align:right">
+            <button class="btn btn-sm btn-del" onclick="resetDefaultMaterials()">↺ Réinitialiser par défaut</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Objectifs & tolérances</div>
+          <div class="target-grid">
+            <div class="target-block">
+              <div class="target-name">LSF — Facteur de saturation</div>
+              <div class="target-inputs">
+                <div class="t-inp"><label>Cible</label><input type="number" id="tLSF" value="111" step="0.1" oninput="updateBadges()"></div>
+                <div class="t-inp"><label>Tolérance ±</label><input type="number" id="tolLSF" value="1" step="0.1" oninput="updateBadges()"></div>
+              </div>
+            </div>
+            <div class="target-block">
+              <div class="target-name">SM — Module Silicique</div>
+              <div class="target-inputs">
+                <div class="t-inp"><label>Cible</label><input type="number" id="tSM" value="2.6" step="0.01" oninput="updateBadges()"></div>
+                <div class="t-inp"><label>Tolérance ±</label><input type="number" id="tolSM" value="0.2" step="0.01" oninput="updateBadges()"></div>
+              </div>
+            </div>
+            <div class="target-block">
+              <div class="target-name">AM — Module Alumineux</div>
+              <div class="target-inputs">
+                <div class="t-inp"><label>Cible</label><input type="number" id="tAM" value="1.9" step="0.01" oninput="updateBadges()"></div>
+                <div class="t-inp"><label>Tolérance ±</label><input type="number" id="tolAM" value="0.2" step="0.01" oninput="updateBadges()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="goTab(1)">Analyses chimiques →</button>
+        </div>
+      </div>
+
+      <div id="p1" class="pane">
+        <div class="slabel">Étape 02 — Analyses chimiques</div>
+        <div id="chemCards"></div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Formules utilisées</div>
+          <div class="formula">
+            <span>LSF</span> = <span class="hl">CaO × 100</span> / (2.80 × SiO₂ + 1.18 × Al₂O₃ + 0.65 × Fe₂O₃)<br>
+            <span>SM</span>&nbsp; = SiO₂ / (Al₂O₃ + Fe₂O₃)<br>
+            <span>AM</span>&nbsp; = Al₂O₃ / Fe₂O₃
+          </div>
+        </div>
+        <div class="btn-row">
+        <button class="btn" onclick="goTab(0)">← Matières</button>
+          <button class="btn btn-primary" onclick="goTab(2)">Optimisation →</button>
+        </div>
+      </div>
+ 
+      <div id="p2" class="pane">
+        <div class="slabel" style="width:100%;">Étape 03 — Moteur d'optimisation</div>
+        <div class="card" style="max-width:560px; width:100%;">
+          <div class="card-title"><span class="dot"></span>Paramètres de recherche</div>
+          <div style="margin-bottom:18px">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;font-family:var(--font-mono);text-transform:uppercase;">Précision — combinaisons testées</div>
+            <div class="mode-btns">
+              <button class="mode-btn" id="mf" onclick="setMode('fast')">Rapide — 10k</button>
+              <button class="mode-btn active" id="mn" onclick="setMode('normal')">Normal — 50k</button>
+              <button class="mode-btn" id="md" onclick="setMode('deep')">Profond — 200k</button>
+            </div>
+          </div>
+          <div style="height:1px; background:var(--glass-border); margin: 18px 0;"></div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;font-family:var(--font-mono);text-transform:uppercase;">Limites des proportions (%)</div>
+          <div id="boundsGrid"></div>
+          <div style="height:1px; background:var(--glass-border); margin: 18px 0;"></div>
+          <button class="btn btn-run" id="runBtn" onclick="runOptimize()">▶ Lancer l'optimisation</button>
+          <div class="prog-wrap" id="progWrap" style="display:none">
+            <div class="prog-label"><span id="progText">Recherche en cours...</span><span id="progPct">0%</span></div>
+            <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+ 
+      <div id="p3" class="pane">
+        <div class="slabel">Résultats — Solution optimale</div>
+        <div id="res3"><div class="info" style="background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1); color:var(--text-secondary)">Lancez l'optimisation pour obtenir les résultats.</div></div>
+      </div>
+      <div id="p4" class="pane">
+        <div class="slabel">Meilleures solutions — classées par qualité</div>
+        <div id="res4"><div class="info" style="background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1); color:var(--text-secondary)">Lancez l'optimisation pour obtenir la liste des solutions.</div></div>
+      </div>
+
+      <div id="p5" class="pane">
+        <div class="slabel">Graphiques</div>
+        <div class="card"><div class="card-title"><span class="dot"></span>Composition chimique du mélange</div><div class="chart-wrap"><canvas id="chartComp"></canvas></div></div>
+        <div class="card"><div class="card-title"><span class="dot"></span>Répartition des proportions</div><div class="chart-wrap"><canvas id="chartProp"></canvas></div></div>
+        <div class="card"><div class="card-title"><span class="dot"></span>LSF / SM / AM — 10 meilleures solutions</div><div class="chart-wrap"><canvas id="chartMod"></canvas></div></div>
+      </div>
+
+      <div id="p6" class="pane">
+        <div class="slabel">Historique — Sessions enregistrées</div>
+        <div class="info" id="histEmpty" style="display:none; background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1); color:var(--text-secondary)">
+          Aucune session enregistrée. Lancez une optimisation puis cliquez sur <strong>💾 Enregistrer</strong>.
+        </div>
+        <div id="histList"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="histSaveModal">
+    <div class="hist-modal-overlay" onclick="closeHistModal()"></div>
+    <div class="hist-modal-box">
+      <div style="font-family:var(--font-display); font-size:18px; color:#fff; text-transform:uppercase; margin-bottom:16px;">💾 Enregistrer la session</div>
+      <div style="margin-bottom:12px;">
+        <label style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); display:block; margin-bottom:4px;">Nom de la session</label>
+        <input type="text" id="histNameInput" style="width:100%; padding:8px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px;">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); display:block; margin-bottom:4px;">Commentaire</label>
+        <textarea id="histCommentInput" rows="3" style="width:100%; padding:8px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="confirmSaveHistory()">Enregistrer</button>
+        <button class="btn" onclick="closeHistModal()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminPanel">
+    <div class="adm-overlay" onclick="closeAdmin()"></div>
+    <div class="adm-modal">
+      <div style="display:flex; justify-content:space-between; margin-bottom:24px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+        <div style="font-family:var(--font-display); font-size:20px; color:#fff; text-transform:uppercase;">⚙ Gestion des comptes</div>
+        <button onclick="closeAdmin()" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
+      </div>
+      <div id="adminAccountsList"></div>
+      <div style="margin-top:24px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="font-family:var(--font-mono); font-size:12px; margin-bottom:8px;">Ajouter un compte</div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="text" id="newUser" placeholder="Identifiant" style="flex:1;">
+          <input type="password" id="newPass" placeholder="Mot de passe" style="flex:1;">
+          <input type="text" id="newRole" placeholder="Rôle" style="flex:1;">
+        </div>
+        <button class="btn btn-primary" onclick="addNewAccount()">Créer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const OXIDES=['CaO','SiO2','Al2O3','Fe2O3','MgO','LOI'];
+  const OX_LBL={CaO:'CaO',SiO2:'SiO₂',Al2O3:'Al₂O₃',Fe2O3:'Fe₂O₃',MgO:'MgO',LOI:'LOI'};
+  const OX_REF={CaO:'60–68',SiO2:'18–26',Al2O3:'4–8',Fe2O3:'2–4',MgO:'< 5',LOI:'30–40'};
+  const COLORS=['#00a34c','#2DD36F','#F4B942','#F05252','#a8d5be','#80CBC4','#FF8A65','#A5D6A7','#F48FB1','#B39DDB'];
+
+  let matIdCtr=0, materials=[], searchMode='normal', topResults=[], charts={};
+
+  const DEFAULT_MATS=[
+    {name:'Calcaire',   active:true,  chem:{CaO:55.12,SiO2:0.50, Al2O3:0.14, Fe2O3:0.10, MgO:0.24,LOI:43.5}},
+    {name:'Argile',     active:true,  chem:{CaO:12.26,SiO2:46.21,Al2O3:12.82,Fe2O3:5.54, MgO:2.62,LOI:7.8}},
+    {name:'Sable',      active:false, chem:{CaO:8.50, SiO2:85.00,Al2O3:4.50, Fe2O3:1.20, MgO:0.80,LOI:0.5}},
+    {name:'Minerai Fe', active:false, chem:{CaO:2.00, SiO2:12.00,Al2O3:3.00, Fe2O3:76.00,MgO:4.00,LOI:1.0}},
+    {name:'Fluorine',   active:false, chem:{CaO:48.00,SiO2:5.00, Al2O3:2.00, Fe2O3:1.00, MgO:1.00,LOI:0.5}},
+  ];
+
+  function saveMaterials(){
+    try{ localStorage.setItem('cru_materials', JSON.stringify(materials)); localStorage.setItem('cru_matIdCtr', String(matIdCtr)); }catch(e){}
+  }
+
+  function initMaterials(){
+    try{
+      const saved = localStorage.getItem('cru_materials'); const savedCtr = localStorage.getItem('cru_matIdCtr');
+      if(saved){
+        const parsed = JSON.parse(saved);
+        if(parsed && parsed.length >= 2){ materials = parsed; matIdCtr = savedCtr ? parseInt(savedCtr) : parsed.length; return; }
+      }
+    }catch(e){}
+    DEFAULT_MATS.forEach(m=>materials.push({id:matIdCtr++,name:m.name,active:m.active,chem:{...m.chem}}));
+    saveMaterials();
+  }
+
+  function getActive(){return materials.filter(m=>m.active);}
+
+  /* ---- RENDER MATS (Mise à jour visuelle des chaînes HTML uniquement) ---- */
+  function renderMatsList(){
+    const list=document.getElementById('matsList');
+    list.innerHTML='';
+    materials.forEach((m,idx)=>{
+      const col=COLORS[idx%COLORS.length];
+      const div=document.createElement('div');
+      div.className='mat-card '+(m.active?'active-mat':'inactive-mat');
+      div.id='mc_'+m.id;
+      let chemRows='';
+      OXIDES.forEach(ox=>{
+        chemRows+=`<div class="chem-field"><label>${OX_LBL[ox]} (%)</label>
+          <input type="number" id="c0_${m.id}_${ox}" value="${m.chem[ox]}" step="0.01" min="0" max="100"
+            oninput="updateChem(${m.id},'${ox}',this.value,'c0')"></div>`;
+      });
+      const statusHtml=m.active
+        ?`<span style="color:var(--ok);font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:0.06em">● ACTIF</span>`
+        :`<span style="color:var(--text-muted);font-family:var(--font-mono);font-size:10px">○ inactif</span>`;
+      div.innerHTML=`
+        <div class="mat-header" onclick="toggleExpand(${m.id})">
+          <div class="cdot" style="background:${col};box-shadow:0 0 8px ${col}88"></div>
+          <button class="tog ${m.active?'on':'off'}" id="tog_${m.id}" onclick="event.stopPropagation();toggleActive(${m.id})"></button>
+          <span class="mat-label">${m.name}</span>
+          <div style="margin-left:auto; display:flex; gap:16px; align-items:center;">
+            ${statusHtml}
+            <button class="exp-btn" id="exp_${m.id}"><i class="ph ph-caret-down"></i></button>
+          </div>
+        </div>
+        <div class="mat-body" id="mb_${m.id}">
+          <div class="name-row">
+            <label>Nom :</label>
+            <input type="text" value="${m.name}" placeholder="Nom de la matière" style="max-width:220px"
+              oninput="renameMat(${m.id},this.value)" onclick="event.stopPropagation()">
+            <button class="btn btn-sm btn-del" onclick="deleteMat(${m.id})" style="margin-left:auto">🗑 Supprimer</button>
+          </div>
+          <div class="chem-grid">${chemRows}</div>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+
+  function toggleExpand(id){
+    const mb=document.getElementById('mb_'+id),exp=document.getElementById('exp_'+id);
+    const open=mb.classList.toggle('open');
+    exp.innerHTML=open?'<i class="ph ph-caret-up"></i>':'<i class="ph ph-caret-down"></i>';
+  }
+  function toggleActive(id){
+    const m=materials.find(x=>x.id===id);
+    if(!m) return;
+    if(m.active&&getActive().length<=2){showToast('⚠ Au moins 2 matières doivent rester actives.');return;}
+    m.active=!m.active; saveMaterials(); renderMatsList();
+  }
+  function renameMat(id,val){
+    const m=materials.find(x=>x.id===id);
+    if(m){ m.name=val.trim()||'Matière'; saveMaterials(); }
+    const hdr=document.querySelector(`#mc_${id} .mat-label`);
+    if(hdr) hdr.textContent=m.name;
+  }
+  function updateChem(id,ox,val,src){
+    const m=materials.find(x=>x.id===id);
+    if(!m) return;
+    m.chem[ox]=parseFloat(val)||0; saveMaterials();
+    const other=src==='c0'?`c1_${id}_${ox}`:`c0_${id}_${ox}`;
+    const el=document.getElementById(other); if(el) el.value=val;
+  }
+  function deleteMat(id){
+    const m=materials.find(x=>x.id===id);
+    if(m&&m.active&&getActive().length<=2){showToast('⚠ Impossible : au moins 2 matières actives requises.');return;}
+    materials=materials.filter(x=>x.id!==id); saveMaterials(); renderMatsList();
+  }
+  function addMaterial(){
+    const newM={id:matIdCtr++,name:'Nouvelle matière',active:true,chem:{CaO:0,SiO2:0,Al2O3:0,Fe2O3:0,MgO:0,LOI:0}};
+    materials.push(newM); saveMaterials(); renderMatsList();
+    setTimeout(()=>{toggleExpand(newM.id);document.getElementById('mb_'+newM.id)?.scrollIntoView({behavior:'smooth',block:'center'});},60);
+  }
+  function resetDefaultMaterials(){
+    if(!confirm('Réinitialiser toutes les matières aux valeurs par défaut ? Vos matières personnalisées seront perdues.')) return;
+    materials = []; matIdCtr = 0;
+    DEFAULT_MATS.forEach(m=>materials.push({id:matIdCtr++,name:m.name,active:m.active,chem:{...m.chem}}));
+    saveMaterials(); renderMatsList(); showToast('✓ Matières réinitialisées');
+  }
+
+  /* ---- PANE 1 CHEM ---- */
+  function buildChemCards(){
+    const c = document.getElementById('chemCards'); c.innerHTML = '';
+    getActive().forEach((m, idx) => {
+      const col = COLORS[idx % COLORS.length]; let rows = '';
+      OXIDES.forEach(ox => {
+        rows += `<div class="chem-field"><label>${OX_LBL[ox]} (%)</label>
+          <input type="number" id="c1_${m.id}_${ox}" value="${m.chem[ox]}" step="0.01" min="0" max="100"
+            oninput="updateChem(${m.id},'${ox}',this.value,'c1')"></div>`;
+      });
+      c.innerHTML += `<div class="card"><div class="card-title">
+          <span style="width:8px;height:8px;border-radius:50%;background:${col};display:inline-block;flex-shrink:0;box-shadow:0 0 8px ${col}"></span>
+          ${m.name}</div><div class="chem-grid">${rows}</div></div>`;
+    });
+  }
+
+  /* ---- PANE 2 BOUNDS ---- */
+  function buildBoundsGrid(){
+    const g=document.getElementById('boundsGrid'); g.innerHTML='';
+    getActive().forEach((m,idx)=>{
+      const col=COLORS[idx%COLORS.length];
+      const savedMin = m.boundsMin !== undefined ? m.boundsMin : 5;
+      const savedMax = m.boundsMax !== undefined ? m.boundsMax : 90;
+      g.innerHTML+=`<div class="bounds-row">
+        <span class="bounds-name"><span style="width:8px;height:8px;border-radius:50%;background:${col};display:inline-block;flex-shrink:0;box-shadow:0 0 6px ${col}"></span>${m.name}</span>
+        <div class="bounds-inp"><span>min</span><input type="number" id="bmin_${m.id}" value="${savedMin}" min="0" max="100" step="1" oninput="saveBound(${m.id},'min',this.value)"><span>%</span></div>
+        <div class="bounds-inp" style="margin-left:8px"><span>max</span><input type="number" id="bmax_${m.id}" value="${savedMax}" min="0" max="100" step="1" oninput="saveBound(${m.id},'max',this.value)"><span>%</span></div>
+      </div>`;
+    });
+  }
+  function saveBound(matId, type, val){
+    const m = materials.find(x => x.id === matId); if(!m) return;
+    const v = parseFloat(val); if(isNaN(v)) return;
+    if(type === 'min') m.boundsMin = v; if(type === 'max') m.boundsMax = v;
+    saveMaterials();
+  }
+
+  /* ---- CALCULS ---- */
+  function calcComp(propsArr){
+    const comp={CaO:0,SiO2:0,Al2O3:0,Fe2O3:0,MgO:0,LOI:0};
+    propsArr.forEach(({m,pct})=>OXIDES.forEach(ox=>comp[ox]+=m.chem[ox]*pct/100));
+    return comp;
+  }
+  function calcMod(c){
+    const dLSF=2.80*c.SiO2+1.18*c.Al2O3+0.65*c.Fe2O3,dSM=c.Al2O3+c.Fe2O3;
+    return{lsf:dLSF>0?(c.CaO*100)/dLSF:0,sm:dSM>0?c.SiO2/dSM:0,am:c.Fe2O3>0?c.Al2O3/c.Fe2O3:0};
+  }
+  function getTargets(){
+    return{
+      lsf:parseFloat(document.getElementById('tLSF').value)||111,
+      sm:parseFloat(document.getElementById('tSM').value)||2.6,
+      am:parseFloat(document.getElementById('tAM').value)||1.9,
+      tolLSF:parseFloat(document.getElementById('tolLSF').value)||1,
+      tolSM:parseFloat(document.getElementById('tolSM').value)||0.2,
+      tolAM:parseFloat(document.getElementById('tolAM').value)||0.2
+    };
+  }
+  function updateBadges(){
+    const t=getTargets();
+    document.getElementById('hLSF').textContent=`LSF : ${t.lsf} ± ${t.tolLSF}`;
+    document.getElementById('hSM').textContent=`SM : ${t.sm} ± ${t.tolSM}`;
+    document.getElementById('hAM').textContent=`AM : ${t.am} ± ${t.tolAM}`;
+  }
+  function scoreResult(mod,t){
+    const dLSF=Math.abs(mod.lsf-t.lsf),dSM=Math.abs(mod.sm-t.sm),dAM=Math.abs(mod.am-t.am);
+    const okLSF=dLSF<=t.tolLSF,okSM=dSM<=t.tolSM,okAM=dAM<=t.tolAM;
+    return{score:(okLSF?60:0)+(okSM?30:0)+(okAM?10:0)-(5*dLSF+2*dSM+dAM),okLSF,okSM,okAM,dLSF,dSM,dAM};
+  }
+
+  /* ---- OPTIMISEUR ---- */
+  function setMode(m){
+    searchMode=m;
+    ['f','n','d'].forEach(x=>document.getElementById('m'+x).classList.remove('active'));
+    document.getElementById({fast:'mf',normal:'mn',deep:'md'}[m]).classList.add('active');
+  }
+  function runOptimize(){
+    const actMats=getActive();
+    if(actMats.length<2){showToast('⚠ Activez au moins 2 matières.');return;}
+    const mins={},maxs={};
+    actMats.forEach(m=>{
+      mins[m.id] = m.boundsMin !== undefined ? m.boundsMin : (parseFloat(document.getElementById('bmin_'+m.id)?.value)||0);
+      maxs[m.id] = m.boundsMax !== undefined ? m.boundsMax : (parseFloat(document.getElementById('bmax_'+m.id)?.value)||100);
+    });
+    const ITERS={fast:10000,normal:50000,deep:200000}[searchMode];
+    const t=getTargets();
+    document.getElementById('progWrap').style.display='block'; document.getElementById('runBtn').disabled=true;
+    let best=[],i=0; const CHUNK=2500;
+    function step(){
+      const end=Math.min(i+CHUNK,ITERS);
+      for(;i<end;i++){
+        const raw={};let sum=0;
+        actMats.forEach(m=>{const v=mins[m.id]+Math.random()*(maxs[m.id]-mins[m.id]);raw[m.id]=Math.max(0,v);sum+=raw[m.id];});
+        if(sum===0) continue;
+        const props={};let valid=true;
+        actMats.forEach(m=>{props[m.id]=raw[m.id]/sum*100;if(props[m.id]<mins[m.id]-0.01||props[m.id]>maxs[m.id]+0.01)valid=false;});
+        if(!valid) continue;
+        const propsArr=actMats.map(m=>({m,pct:props[m.id]}));
+        const comp=calcComp(propsArr),mod=calcMod(comp),sc=scoreResult(mod,t);
+        best.push({props,comp,mod,sc});
+      }
+      best.sort((a,b)=>b.sc.score-a.sc.score);
+      if(best.length>50) best=best.slice(0,50);
+      const pct=Math.round(i/ITERS*100);
+      document.getElementById('progFill').style.width=pct+'%';
+      document.getElementById('progPct').textContent=pct+'%';
+      document.getElementById('progText').textContent=`Recherche en cours — ${i.toLocaleString('fr-FR')} combinaisons`;
+      if(i<ITERS){setTimeout(step,0);return;}
+      topResults=best;
+      document.getElementById('progWrap').style.display='none'; document.getElementById('runBtn').disabled=false;
+      updateHStatus();renderRes3();renderRes4();goTab(3);
+    }
+    setTimeout(step,30);
+  }
+  function updateHStatus(){
+    if(!topResults.length) return;
+    const sc=topResults[0].sc,all3=sc.okLSF&&sc.okSM&&sc.okAM,two=sc.okLSF&&sc.okSM;
+    const el=document.getElementById('hStatus');
+    el.textContent=all3?'✓ Idéal — 3/3':two?'~ Bon — 2/3':'! Partiel — 1/3';
+    el.className='badge '+(all3?'status-ok':two?'status-warn':'status-bad');
+  }
+
+  /* ---- RÉSULTATS ---- */
+  function renderRes3(){
+    if(!topResults.length){document.getElementById('res3').innerHTML='<div class="info">Aucun résultat.</div>';return;}
+    const r=topResults[0],t=getTargets(),{mod,comp,props,sc}=r,actMats=getActive();
+    const all3=sc.okLSF&&sc.okSM&&sc.okAM,two=sc.okLSF&&sc.okSM;
+    let html='';
+    if(all3)     html+=`<div class="sbanner ok"><span>✓</span><div><strong>Solution idéale — 3/3 critères satisfaits</strong><br><small>LSF + SM + AM dans la cible</small></div></div>`;
+    else if(two) html+=`<div class="sbanner warn"><span>~</span><div><strong>2/3 critères satisfaits (LSF + SM)</strong><br><small>AM = ${mod.am.toFixed(3)} hors cible</small></div></div>`;
+    else         html+=`<div class="sbanner bad"><span>!</span><div><strong>Solution partielle — vérifiez les limites ou les analyses</strong></div></div>`;
+
+    html+=`<div class="metrics-row">
+      <div class="metric-card ${sc.okLSF?'ok':'bad'}">
+        <div class="metric-lbl">LSF</div><div class="metric-val">${mod.lsf.toFixed(2)}</div>
+        <div class="metric-sub">Cible : ${t.lsf} ± ${t.tolLSF}</div><div class="metric-delta">Δ = ${sc.dLSF.toFixed(3)}</div>
+      </div>
+      <div class="metric-card ${sc.okSM?'ok':'bad'}">
+        <div class="metric-lbl">SM</div><div class="metric-val">${mod.sm.toFixed(3)}</div>
+        <div class="metric-sub">Cible : ${t.sm} ± ${t.tolSM}</div><div class="metric-delta">Δ = ${sc.dSM.toFixed(4)}</div>
+      </div>
+      <div class="metric-card ${sc.okAM?'ok':'bad'}">
+        <div class="metric-lbl">AM</div><div class="metric-val">${mod.am.toFixed(3)}</div>
+        <div class="metric-sub">Cible : ${t.am} ± ${t.tolAM}</div><div class="metric-delta">Δ = ${sc.dAM.toFixed(4)}</div>
+      </div>
+    </div>`;
+
+    html+=`<div class="card"><div class="card-title"><span class="dot"></span>Proportions optimales</div>
+      <table class="tbl"><thead><tr><th>Matière</th><th>Proportion (%)</th><th>Masse / 100 t</th></tr></thead><tbody>`;
+    actMats.forEach((m,idx)=>{
+      const v=props[m.id]||0,col=COLORS[idx%COLORS.length];
+      html+=`<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col};margin-right:8px;box-shadow:0 0 6px ${col}"></span>${m.name}</td>
+        <td class="num"><strong>${v.toFixed(3)} %</strong></td><td class="num" style="color:var(--text-muted)">${v.toFixed(1)} t</td></tr>`;
+    });
+    html+=`</tbody></table></div>`;
+
+    html+=`<div class="card"><div class="card-title"><span class="dot"></span>Composition chimique résultante</div>
+      <table class="tbl"><thead><tr><th>Oxyde</th><th>Résultat (%)</th><th>Référence</th></tr></thead><tbody>`;
+    OXIDES.forEach(ox=>{
+      html+=`<tr><td class="num">${OX_LBL[ox]}</td><td class="num">${comp[ox].toFixed(3)} %</td><td style="color:var(--text-muted);font-size:12px">${OX_REF[ox]||'—'}</td></tr>`;
+    });
+    html+=`</tbody></table></div>`;
+
+    html+=`<div class="card"><div class="card-title"><span class="dot"></span>Diagnostics & recommandations</div>`;
+    if(sc.okLSF) html+=`<div class="info ok-info">✓ LSF = ${mod.lsf.toFixed(2)} — Dans la cible (Δ = ${sc.dLSF.toFixed(3)})</div>`;
+    else if(mod.lsf<t.lsf) html+=`<div class="info warn-info">▲ LSF trop bas (${mod.lsf.toFixed(2)}) — Augmenter la proportion de matière riche en CaO</div>`;
+    else html+=`<div class="info warn-info">▼ LSF trop élevé (${mod.lsf.toFixed(2)}) — Réduire CaO ou augmenter SiO₂</div>`;
+    if(sc.okSM) html+=`<div class="info ok-info">✓ SM = ${mod.sm.toFixed(3)} — Dans la cible</div>`;
+    else if(mod.sm<t.sm) html+=`<div class="info warn-info">▲ SM trop bas (${mod.sm.toFixed(3)}) — Augmenter la proportion de matière siliceuse</div>`;
+    else html+=`<div class="info warn-info">▼ SM trop élevé (${mod.sm.toFixed(3)}) — Réduire SiO₂ ou augmenter Al₂O₃/Fe₂O₃</div>`;
+    if(sc.okAM) html+=`<div class="info ok-info">✓ AM = ${mod.am.toFixed(3)} — Dans la cible</div>`;
+    else if(mod.am<t.am) html+=`<div class="info warn-info">▲ AM trop bas (${mod.am.toFixed(3)}) — Réduire Fe₂O₃ ou augmenter Al₂O₃</div>`;
+    else html+=`<div class="info warn-info">▼ AM trop élevé (${mod.am.toFixed(3)}) — Augmenter la proportion de matière riche en Fe₂O₃</div>`;
+    html+=`</div>`;
+
+    html+=`<div class="btn-row">
+      <button class="btn btn-primary" onclick="goTab(4)">Top 10 solutions →</button>
+      <button class="btn btn-primary" onclick="goTab(5)">Graphiques →</button>
+    </div>
+    <div class="export-bar">
+      <span class="export-label">Exporter les résultats :</span>
+      <button class="btn btn-export" onclick="saveToHistory()"><span>💾</span> Enregistrer</button>
+      <button class="btn btn-export" onclick="exportPDF()"><span>📄</span> PDF</button>
+      <button class="btn btn-export" onclick="exportResult()"><span>{ }</span> JSON</button>
+    </div>`;
+    document.getElementById('res3').innerHTML=html;
+  }
+
+  function renderRes4(){
+    if(!topResults.length){document.getElementById('res4').innerHTML='<div class="info">Aucun résultat.</div>';return;}
+    const actMats=getActive();
+    let html=`<div class="card"><div class="card-title"><span class="dot"></span>Top 10 solutions</div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>LSF</th><th>SM</th><th>AM</th><th>Critères</th>`;
+    actMats.forEach(m=>html+=`<th>${m.name}</th>`);
+    html+=`<th></th></tr></thead><tbody>`;
+    topResults.slice(0,10).forEach((r,i)=>{
+      const{mod,props,sc}=r,all3=sc.okLSF&&sc.okSM&&sc.okAM,two=sc.okLSF&&sc.okSM;
+      const pill=all3?`<span style="background:var(--ok);color:#000;padding:2px 6px;border-radius:4px;font-weight:bold;font-size:10px;">3/3 ✓</span>`:
+                two?`<span style="background:var(--warn);color:#000;padding:2px 6px;border-radius:4px;font-weight:bold;font-size:10px;">2/3</span>`:
+                    `<span style="background:var(--err);color:#fff;padding:2px 6px;border-radius:4px;font-weight:bold;font-size:10px;">1/3</span>`;
+      html+=`<tr><td class="num" style="font-weight:700">${i+1}</td>
+        <td class="num" style="color:${sc.okLSF?'var(--ok)':'var(--err)'}">${mod.lsf.toFixed(2)}</td>
+        <td class="num" style="color:${sc.okSM?'var(--ok)':'var(--err)'}">${mod.sm.toFixed(3)}</td>
+        <td class="num" style="color:${sc.okAM?'var(--ok)':'var(--err)'}">${mod.am.toFixed(3)}</td>
+        <td>${pill}</td>`;
+      actMats.forEach(m=>html+=`<td class="num">${(props[m.id]||0).toFixed(1)} %</td>`);
+      html+=`<td><button class="btn" style="padding:4px 8px;font-size:11px;" onclick="applyTop(${i})">Appliquer</button></td></tr>`;
+    });
+    html+=`</tbody></table></div></div>`;
+    document.getElementById('res4').innerHTML=html;
+  }
+  function applyTop(i){
+    const tmp=topResults[i];topResults.splice(i,1);topResults.unshift(tmp);
+    updateHStatus();renderRes3();renderRes4();goTab(3);
+  }
+
+  /* ---- GRAPHIQUES ---- */
+  function renderCharts(){
+    if(!topResults.length) return;
+    const r=topResults[0],{comp,props}=r,t=getTargets(),actMats=getActive();
+    const DK={color:'#475569',grid:'rgba(15,23,42,0.08)'};
+    Chart.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue('--font-body') || 'Inter, sans-serif';
+    Chart.defaults.color = '#475569';
+
+    if(charts.comp) charts.comp.destroy();
+    charts.comp=new Chart(document.getElementById('chartComp'),{type:'bar',
+      data:{labels:OXIDES.map(o=>OX_LBL[o]),
+        datasets:[{label:'%',data:OXIDES.map(o=>+comp[o].toFixed(3)),
+          backgroundColor:['#00a34c','#2DD36F','#a8d5be','#F05252','#F4B942','#80CBC4'],
+          borderRadius:6,borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:DK.color},grid:{color:DK.grid}},y:{ticks:{color:DK.color},grid:{color:DK.grid}}}}
+    });
+
+    if(charts.prop) charts.prop.destroy();
+    charts.prop=new Chart(document.getElementById('chartProp'),{type:'doughnut',
+      data:{labels:actMats.map(m=>m.name),
+        datasets:[{data:actMats.map(m=>+((props[m.id]||0).toFixed(2))),
+          backgroundColor:actMats.map((_,i)=>COLORS[i%COLORS.length]),borderWidth:0,hoverOffset:8}]},
+      options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{labels:{color:DK.color,padding:16}}}}
+    });
+
+    if(charts.mod) charts.mod.destroy();
+    const top=topResults.slice(0,10);
+    charts.mod=new Chart(document.getElementById('chartMod'),{type:'scatter',
+      data:{datasets:[
+        {label:`LSF / ${t.lsf} × 100`,data:top.map((r,i)=>({x:i+1,y:+(r.mod.lsf/t.lsf*100).toFixed(2)})),backgroundColor:'#00a34c',pointRadius:7},
+        {label:`SM / ${t.sm} × 100`, data:top.map((r,i)=>({x:i+1,y:+(r.mod.sm/t.sm*100).toFixed(2)})), backgroundColor:'#2DD36F',pointRadius:7},
+        {label:`AM / ${t.am} × 100`, data:top.map((r,i)=>({x:i+1,y:+(r.mod.am/t.am*100).toFixed(2)})), backgroundColor:'#F4B942',pointRadius:7}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{labels:{color:DK.color}}},
+        scales:{
+          x:{title:{display:true,text:'N° solution',color:DK.color},ticks:{color:DK.color},grid:{color:DK.grid},min:.5,max:10.5},
+          y:{title:{display:true,text:'% de la cible',color:DK.color},ticks:{color:DK.color},grid:{color:DK.grid}}
+        }}
+    });
+  }
+
+  /* ---- BUILD PRINT HTML ---- */
+  function buildPrintHTML(){
+    if(!topResults.length) return null;
+    const r=topResults[0],t=getTargets(),actMats=getActive();
+    const {mod,comp,props,sc}=r;
+    const all3=sc.okLSF&&sc.okSM&&sc.okAM,two=sc.okLSF&&sc.okSM;
+    const date=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+    const statusColor=all3?'#00843D':two?'#b8840a':'#c0392b';
+    const statusText=all3?'✓ Solution idéale — 3/3 critères satisfaits':two?'~ 2/3 critères satisfaits (LSF + SM)':'! Solution partielle';
+
+    let propsRows='',chemRows='',topRows='',diagRows='';
+    actMats.forEach(m=>{
+      const v=(props[m.id]||0).toFixed(3);
+      propsRows+=`<tr><td style="padding:8px 12px;border-bottom:1px solid #e8f5ee;font-weight:600">${m.name}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #e8f5ee;font-family:monospace">${v} %</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #e8f5ee;font-family:monospace;color:#4A4F54">${parseFloat(v).toFixed(1)} t / 100 t</td></tr>`;
+    });
+    OXIDES.forEach(ox=>{
+      chemRows+=`<tr><td style="padding:7px 12px;border-bottom:1px solid #f0f0f0;font-family:monospace;font-weight:600">${OX_LBL[ox]}</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #f0f0f0;font-family:monospace">${comp[ox].toFixed(3)} %</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #f0f0f0;color:#888;font-size:12px">${OX_REF[ox]||'—'}</td></tr>`;
+    });
+    topResults.slice(0,10).forEach((rx,i)=>{
+      const ok3=rx.sc.okLSF&&rx.sc.okSM&&rx.sc.okAM,ok2=rx.sc.okLSF&&rx.sc.okSM;
+      const bgRow=i===0?'#e8f5ee':i%2===0?'#fafafa':'#fff';
+      const pill=ok3?'<span style="background:#00843D;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px">3/3</span>':
+        ok2?'<span style="background:#f4b942;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px">2/3</span>':
+        '<span style="background:#e74c3c;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px">1/3</span>';
+      let propCells='';
+      actMats.forEach(m=>propCells+=`<td style="padding:7px 10px;font-family:monospace;font-size:12px">${(rx.props[m.id]||0).toFixed(1)}%</td>`);
+      topRows+=`<tr style="background:${bgRow}"><td style="padding:7px 10px;font-weight:700">${i+1}</td>
+        <td style="padding:7px 10px;font-family:monospace;color:${rx.sc.okLSF?'#00843D':'#c0392b'}">${rx.mod.lsf.toFixed(2)}</td>
+        <td style="padding:7px 10px;font-family:monospace;color:${rx.sc.okSM?'#00843D':'#c0392b'}">${rx.mod.sm.toFixed(3)}</td>
+        <td style="padding:7px 10px;font-family:monospace;color:${rx.sc.okAM?'#00843D':'#c0392b'}">${rx.mod.am.toFixed(3)}</td>
+        <td>${pill}</td>${propCells}</tr>`;
+    });
+
+    const diags=[
+      {ok:sc.okLSF,val:mod.lsf.toFixed(2),name:'LSF',d:sc.dLSF.toFixed(3),low:'Augmenter CaO',high:'Réduire CaO / augmenter SiO₂'},
+      {ok:sc.okSM, val:mod.sm.toFixed(3), name:'SM', d:sc.dSM.toFixed(4),low:'Augmenter matière siliceuse',high:'Réduire SiO₂'},
+      {ok:sc.okAM, val:mod.am.toFixed(3), name:'AM', d:sc.dAM.toFixed(4),low:'Réduire Fe₂O₃',high:'Augmenter Fe₂O₃'},
+    ];
+    const modValues={lsf:mod.lsf,sm:mod.sm,am:mod.am};
+    const tValues={lsf:t.lsf,sm:t.sm,am:t.am};
+    diags.forEach(d=>{
+      const color=d.ok?'#00843D':'#c0392b'; const bg=d.ok?'#e8f5ee':'#fdecea'; const icon=d.ok?'✓':'▲';
+      const msg=d.ok?`Dans la cible (Δ = ${d.d})`: (modValues[d.name.toLowerCase()]<tValues[d.name.toLowerCase()]?`Trop bas — ${d.low}`:`Trop élevé — ${d.high}`);
+      diagRows+=`<div style="background:${bg};border-left:4px solid ${color};padding:10px 14px;margin-bottom:8px;border-radius:0 6px 6px 0">
+        <strong style="color:${color}">${icon} ${d.name} = ${d.val}</strong> — ${msg}
+      </div>`;
+    });
+
+    let matHeaderCells='';
+    actMats.forEach(m=>matHeaderCells+=`<th style="padding:8px 10px;background:#00843D;color:#fff;font-size:12px">${m.name}</th>`);
+
+    return `
+    <div style="font-family:'Barlow',Arial,sans-serif;color:#1a2e1d;font-size:13px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-bottom:16px;border-bottom:3px solid #00843D">
+        <div><div style="font-size:28px;font-weight:700;letter-spacing:0.04em;color:#00843D">CRU OPTIMIZER</div><div style="font-size:12px;color:#4A4F54;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px">Holcim Oujda — Contrôle Qualité CRU</div></div>
+        <div style="text-align:right"><div style="font-size:12px;color:#888">Rapport généré le</div><div style="font-size:13px;font-weight:600">${date}</div></div>
+      </div>
+      <div style="background:${statusColor};color:#fff;padding:12px 18px;border-radius:6px;margin-bottom:20px;font-weight:600;font-size:14px">${statusText}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:22px">
+        ${[
+          {name:'LSF',val:mod.lsf.toFixed(2),ok:sc.okLSF,cible:`${t.lsf} ± ${t.tolLSF}`,d:sc.dLSF.toFixed(3)},
+          {name:'SM', val:mod.sm.toFixed(3), ok:sc.okSM, cible:`${t.sm} ± ${t.tolSM}`,d:sc.dSM.toFixed(4)},
+          {name:'AM', val:mod.am.toFixed(3), ok:sc.okAM, cible:`${t.am} ± ${t.tolAM}`,d:sc.dAM.toFixed(4)},
+        ].map(m=>`<div style="border:2px solid ${m.ok?'#00843D':'#c0392b'};border-radius:8px;padding:16px;text-align:center;background:${m.ok?'#e8f5ee':'#fdecea'}">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;color:#666;margin-bottom:6px;text-transform:uppercase">${m.name}</div>
+          <div style="font-size:34px;font-weight:700;font-family:monospace;color:${m.ok?'#00843D':'#c0392b'}">${m.val}</div>
+          <div style="font-size:11px;color:#888;margin-top:4px">Cible : ${m.cible}</div><div style="font-size:11px;margin-top:4px;color:${m.ok?'#00843D':'#c0392b'};font-weight:600">Δ = ${m.d}</div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#00843D;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8f5ee">Proportions optimales</div>
+        <table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:9px 12px;background:#00843D;color:#fff;text-align:left;border-radius:6px 0 0 0">Matière</th><th style="padding:9px 12px;background:#00843D;color:#fff;text-align:left">Proportion (%)</th><th style="padding:9px 12px;background:#00843D;color:#fff;text-align:left;border-radius:0 6px 0 0">Masse / 100 t</th></tr></thead><tbody>${propsRows}</tbody></table>
+      </div>
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#00843D;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8f5ee">Vérification des formules</div>
+        <div style="background:#f4f6f4;border:1px solid #dde8dd;border-radius:6px;padding:14px 16px;font-family:monospace;font-size:12.5px;line-height:2.2">
+          <span style="color:#00843D;font-weight:700">LSF</span> = ${comp.CaO.toFixed(3)} × 100 / (2.80×${comp.SiO2.toFixed(3)} + 1.18×${comp.Al2O3.toFixed(3)} + 0.65×${comp.Fe2O3.toFixed(3)}) = <strong style="color:#b8840a">${mod.lsf.toFixed(3)}</strong><br>
+          <span style="color:#00843D;font-weight:700">SM</span>&nbsp; = ${comp.SiO2.toFixed(3)} / (${comp.Al2O3.toFixed(3)} + ${comp.Fe2O3.toFixed(3)}) = <strong style="color:#b8840a">${mod.sm.toFixed(4)}</strong><br>
+          <span style="color:#00843D;font-weight:700">AM</span>&nbsp; = ${comp.Al2O3.toFixed(3)} / ${comp.Fe2O3.toFixed(3)} = <strong style="color:#b8840a">${mod.am.toFixed(4)}</strong>
+        </div>
+      </div>
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#00843D;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8f5ee">Composition chimique résultante</div>
+        <table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:8px 12px;background:#f0f4f0;color:#4A4F54;text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase">Oxyde</th><th style="padding:8px 12px;background:#f0f4f0;color:#4A4F54;text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase">Résultat (%)</th><th style="padding:8px 12px;background:#f0f4f0;color:#4A4F54;text-align:left;font-size:11px;letter-spacing:0.08em;text-transform:uppercase">Référence</th></tr></thead><tbody>${chemRows}</tbody></table>
+      </div>
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#00843D;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8f5ee">Diagnostics & recommandations</div>${diagRows}
+      </div>
+      <div style="page-break-before:always">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#00843D;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8f5ee">Top 10 meilleures solutions</div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="padding:8px 10px;background:#00843D;color:#fff">#</th><th style="padding:8px 10px;background:#00843D;color:#fff">LSF</th><th style="padding:8px 10px;background:#00843D;color:#fff">SM</th><th style="padding:8px 10px;background:#00843D;color:#fff">AM</th><th style="padding:8px 10px;background:#00843D;color:#fff">Critères</th>${matHeaderCells}</tr></thead><tbody>${topRows}</tbody></table>
+      </div>
+      <div id="print-charts-section"></div>
+      <div style="margin-top:30px;padding-top:12px;border-top:1px solid #e8f5ee;display:flex;justify-content:space-between;font-size:11px;color:#999"><span>CRU Optimizer — Holcim Oujda</span><span>Généré automatiquement le ${date}</span></div>
+    </div>`;
+  }
+
+  async function exportPDF(){
+    if(!topResults.length){showToast('⚠ Lancez l\'optimisation d\'abord.');return;}
+    showExportOverlay('Préparation des graphiques...');
+    try{
+      const chartsAlreadyRendered = charts.comp && charts.prop && charts.mod;
+      if(!chartsAlreadyRendered){
+        document.getElementById('p5').style.display='block'; document.getElementById('p5').style.position='fixed'; document.getElementById('p5').style.left='-9999px'; document.getElementById('p5').style.top='0';
+        renderCharts(); await new Promise(r=>setTimeout(r,600));
+      }
+      document.getElementById('exportMsg').textContent='Capture des graphiques...';
+      const chartLabels = ['Composition chimique','Répartition des proportions','LSF / SM / AM — Top 10'];
+      const chartIds    = ['chartComp','chartProp','chartMod'];
+      const chartImgs   = [];
+      for(let i=0;i<chartIds.length;i++){
+        const cvs = document.getElementById(chartIds[i]);
+        if(cvs) chartImgs.push({ label: chartLabels[i], src: cvs.toDataURL('image/png',1.0) });
+      }
+      if(!chartsAlreadyRendered){
+        document.getElementById('p5').style.display='none'; document.getElementById('p5').style.position=''; document.getElementById('p5').style.left='';
+      }
+      document.getElementById('exportMsg').textContent='Génération du PDF...';
+      const html = buildPrintHTML(); const el = document.getElementById('printArea');
+      el.innerHTML = html; el.style.left = '0'; el.style.position = 'absolute'; el.style.zIndex = '9990'; el.style.top = '0';
+      const chartSection = el.querySelector('#print-charts-section');
+      if(chartSection && chartImgs.length){
+        let chartHTML = `<div style="page-break-before:always"><div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#00843D;text-transform:uppercase;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid #e8f5ee">Graphiques d'analyse</div>`;
+        chartImgs.forEach(c=>{ chartHTML+=`<div style="margin-bottom:24px"><div style="font-size:11px;font-weight:700;color:#4A4F54;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px">${c.label}</div><img src="${c.src}" style="width:100%;border:1px solid #e8f5ee;border-radius:8px;background:#f9fdf9;padding:8px"></div>`; });
+        chartHTML += '</div>'; chartSection.innerHTML = chartHTML;
+      }
+      await new Promise(r=>setTimeout(r,400));
+      const canvas = await html2canvas(el,{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false,allowTaint:true});
+      el.style.left = '-9999px'; el.style.position = 'fixed'; el.style.top = '0'; el.style.zIndex = '-1';
+      const {jsPDF} = window.jspdf; const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+      const pageW = pdf.internal.pageSize.getWidth(); const pageH = pdf.internal.pageSize.getHeight();
+      const imgW = pageW - 20; const imgH = (canvas.height * imgW) / canvas.width; const pageContent = pageH - 20;
+      let remaining = imgH, page = 0;
+      while(remaining > 0){
+        if(page > 0) pdf.addPage();
+        const sliceH = Math.min(remaining, pageContent); const srcY = page * pageContent * (canvas.height / imgH); const srcH = sliceH * (canvas.height / imgH);
+        const sliceCanvas = document.createElement('canvas'); sliceCanvas.width = canvas.width; sliceCanvas.height = Math.ceil(srcH);
+        const ctx = sliceCanvas.getContext('2d'); ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+        pdf.addImage(sliceCanvas.toDataURL('image/jpeg',0.98),'JPEG',10,10,imgW,sliceH);
+        remaining -= sliceH; page++;
+      }
+      pdf.save(`CRU_Holcim_${new Date().toISOString().slice(0,10)}.pdf`); showToast(`✓ PDF exporté — ${page} page(s)`);
+    }catch(e){ showToast('Erreur PDF: '+e.message); console.error(e); }
+    hideExportOverlay();
+  }
+  function showExportOverlay(msg){ document.getElementById('exportMsg').textContent=msg; document.getElementById('exportOverlay').classList.add('show'); }
+  function hideExportOverlay(){ document.getElementById('exportOverlay').classList.remove('show'); }
+
+  /* ---- EXPORT JSON ---- */
+  function exportResult(){
+    if(!topResults.length) return;
+    const r=topResults[0],t=getTargets(),actMats=getActive();
+    const data={timestamp:new Date().toISOString(),formule_LSF:'CaO*100/(2.80*SiO2+1.18*Al2O3+0.65*Fe2O3)',
+      matieres_actives:actMats.map(m=>({nom:m.name,chimie:m.chem})),cibles:t,
+      meilleure_solution:{ proportions:Object.fromEntries(actMats.map(m=>[m.name,+(r.props[m.id]||0).toFixed(3)])), composition:r.comp,modules:r.mod,statut:r.sc },
+      top_10:topResults.slice(0,10).map((x,i)=>({rang:i+1, proportions:Object.fromEntries(actMats.map(m=>[m.name,+(x.props[m.id]||0).toFixed(3)])), modules:x.mod,ok3:x.sc.okLSF&&x.sc.okSM&&x.sc.okAM}))
+    };
+    const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download=`CRU_Holcim_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  }
+
+  /* ---- TOAST & NAV ---- */
+  let toastTimer=null;
+  function showToast(msg){
+    const t=document.getElementById('toast'); t.textContent=msg;t.style.opacity='1';
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity='0',3200);
+  }
+  function goTab(i){
+    for(let j=0;j<7;j++){ document.getElementById('p'+j)?.classList.toggle('active',j===i); document.getElementById('nav'+j)?.classList.toggle('active',j===i); }
+    if(i===1) buildChemCards(); if(i===2) buildBoundsGrid(); if(i===5) setTimeout(renderCharts,200); if(i===6) renderHistory();
+    window.scrollTo(0,0);
+  }
+
+  /* ---- HISTORIQUE ---- */
+  function loadHistory(){ try{ const s=localStorage.getItem('cru_history'); return s?JSON.parse(s):[]; }catch(e){ return []; } }
+  function saveHistory(h){ try{ localStorage.setItem('cru_history',JSON.stringify(h)); }catch(e){} }
+  function saveToHistory(){
+    if(!topResults.length){ showToast('⚠ Lancez d\'abord une optimisation'); return; }
+    const now = new Date(); const defName = `Session ${now.toLocaleDateString('fr-FR')} ${now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`;
+    document.getElementById('histNameInput').value = defName; document.getElementById('histCommentInput').value = '';
+    document.getElementById('histSaveModal').classList.add('show'); setTimeout(()=>document.getElementById('histNameInput').select(),100);
+  }
+  function closeHistModal(){ document.getElementById('histSaveModal').classList.remove('show'); }
+  function confirmSaveHistory(){
+    const name = document.getElementById('histNameInput').value.trim() || 'Session sans nom'; const comment = document.getElementById('histCommentInput').value.trim();
+    const t = getTargets(); const r = topResults[0]; const actMats = getActive();
+    const entry = { id: Date.now(), name, comment, date: new Date().toISOString(), targets: t, status: { ok3: r.sc.okLSF&&r.sc.okSM&&r.sc.okAM, ok2: r.sc.okLSF&&r.sc.okSM }, moduli: { lsf: r.mod.lsf, sm: r.mod.sm, am: r.mod.am }, proportions: Object.fromEntries(actMats.map(m=>[m.name, +(r.props[m.id]||0).toFixed(3)])), composition: r.comp, materials: actMats.map(m=>({ name:m.name, chem:{...m.chem} })), sc: r.sc };
+    const hist = loadHistory(); hist.unshift(entry); saveHistory(hist); closeHistModal(); showToast(`✓ Session "${name}" enregistrée`); renderHistory();
+  }
+  function renderHistory(){
+    const hist = loadHistory(); const empty = document.getElementById('histEmpty'); const list  = document.getElementById('histList');
+    if(!hist.length){ empty.style.display = 'block'; list.innerHTML = ''; return; }
+    empty.style.display = 'none';
+    let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px"><div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">${hist.length} session(s) enregistrée(s)</div><div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="exportHistoryJSON()">⬇ Exporter tout</button><button class="btn btn-sm btn-del" onclick="clearAllHistory()">🗑 Tout supprimer</button></div></div>`;
+    hist.forEach((e, idx) => {
+      const d = new Date(e.date); const dateStr = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      const pill = e.status.ok3 ? `<span style="background:var(--ok);color:#000;padding:2px 6px;border-radius:4px;font-weight:bold;font-size:10px;">3/3 ✓</span>` : e.status.ok2 ? `<span style="background:var(--warn);color:#000;padding:2px 6px;border-radius:4px;font-weight:bold;font-size:10px;">2/3</span>` : `<span style="background:var(--err);color:#fff;padding:2px 6px;border-radius:4px;font-weight:bold;font-size:10px;">1/3</span>`;
+      let propsHtml = '<div style="display:flex;flex-wrap:wrap;gap:6px">'; Object.entries(e.proportions).forEach(([n,v])=>{ propsHtml += `<span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:4px;font-size:11px;">${n}: ${v}%</span>`; }); propsHtml += '</div>';
+      html += `<div class="card" style="padding:16px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="document.getElementById('hb_${e.id}').style.display = document.getElementById('hb_${e.id}').style.display === 'none' ? 'block' : 'none'">
+          <div style="display:flex; gap:12px; align-items:center;"><strong style="color:#fff;">${e.name}</strong> ${pill} <span style="color:var(--text-muted); font-size:12px;">${dateStr}</span></div>
+          <i class="ph ph-caret-down"></i>
+        </div>
+        <div id="hb_${e.id}" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.1);">
+          ${propsHtml}
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="restoreSession(${e.id})">Restaurer</button>
+            <button class="btn btn-sm btn-del" onclick="deleteHistEntry(${e.id})">Supprimer</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    list.innerHTML = html;
+  }
+  function deleteHistEntry(id){ if(!confirm('Supprimer cette session ?')) return; let hist = loadHistory().filter(e=>e.id!==id); saveHistory(hist); renderHistory(); showToast('✓ Session supprimée'); }
+  function clearAllHistory(){ if(!confirm('Supprimer TOUT l\'historique ?')) return; saveHistory([]); renderHistory(); showToast('✓ Historique effacé'); }
+  function restoreSession(id){
+    const hist = loadHistory(); const e = hist.find(x=>x.id===id); if(!e) return;
+    if(!confirm(`Restaurer "${e.name}" ?`)) return;
+    if(e.materials && e.materials.length){
+      materials.forEach(m=>m.active=false);
+      e.materials.forEach(imp=>{
+        const ex = materials.find(m=>m.name.toLowerCase()===imp.name.toLowerCase());
+        if(ex){ ex.chem={...imp.chem}; ex.active=true; } else{ materials.push({id:matIdCtr++,name:imp.name,active:true,chem:{...imp.chem}}); }
+      });
+      renderMatsList();
+    }
+    showToast(`✓ Session restaurée`); goTab(1);
+  }
+  function exportHistoryJSON(){
+    const hist = loadHistory(); if(!hist.length){ showToast('⚠ Aucun historique'); return; }
+    const b = new Blob([JSON.stringify(hist,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `CRU_Historique.json`; a.click();
+  }
+
+  /* ---- INIT ---- */
+  initMaterials(); renderMatsList();
+
+  /* ---- LOGIN SYSTEM ---- */
+  const SUPER_ADMIN = { user: 'said.hakki.01@gmail.com', pass: 'IME2026', role: 'Super Admin', isSuperAdmin: true };
+  function loadAccounts(){ try { const saved = localStorage.getItem('cru_accounts'); if(saved) return JSON.parse(saved); } catch(e){} return [ { user: 'admin', pass: 'Holcim2024!', role: 'Administrateur' }, { user: 'qualite', pass: 'CRU@Oujda', role: 'Contrôle Qualité' }, { user: 'labo', pass: 'Labo#2024', role: 'Laboratoire' } ]; }
+  function saveAccounts(accs){ try { localStorage.setItem('cru_accounts', JSON.stringify(accs)); } catch(e){} }
+  let ACCOUNTS = loadAccounts(); let currentUser = null; let loginAttempts = 0; const MAX_ATTEMPTS = 5; let lockoutTimer = null;
+
+  function doLogin(){
+    if(lockoutTimer) return;
+    const u = document.getElementById('loginUser').value.trim(); const p = document.getElementById('loginPass').value;
+    if(u === SUPER_ADMIN.user && p === SUPER_ADMIN.pass){ currentUser = SUPER_ADMIN; loginSuccess(SUPER_ADMIN); return; }
+    const account = ACCOUNTS.find(a => a.user === u && a.pass === p);
+    if(account){ currentUser = account; loginSuccess(account); } else {
+      loginAttempts++; const err = document.getElementById('loginError'); const att = document.getElementById('loginAttempts');
+      err.style.display = 'block';
+      const remaining = MAX_ATTEMPTS - loginAttempts;
+      if(remaining > 0 && loginAttempts > 1){ att.style.display = 'block'; att.textContent = `⚠ ${remaining} tentative(s) restante(s)`; }
+      if(loginAttempts >= MAX_ATTEMPTS) lockout();
+      document.getElementById('loginPass').value = ''; document.getElementById('loginPass').focus();
+    }
+  }
+  function loginSuccess(account){
+    const screen = document.getElementById('loginScreen'); screen.style.transition = 'opacity 0.5s'; screen.style.opacity = '0';
+    setTimeout(() => {
+      screen.style.display = 'none'; document.getElementById('appWrapper').classList.add('unlocked'); showToast(`✓ Bienvenue ${account.role}`);
+      if(account.isSuperAdmin){ document.getElementById('adminBtn').style.display = 'flex'; }
+    }, 500);
+  }
+  function lockout(){
+    const btn = document.getElementById('loginBtn'); const att = document.getElementById('loginAttempts');
+    btn.disabled = true; let sec = 30; att.style.display = 'block';
+    lockoutTimer = setInterval(()=>{
+      att.textContent = `🔒 Bloqué — réessayez dans ${sec}s`; sec--;
+      if(sec < 0){ clearInterval(lockoutTimer); lockoutTimer = null; loginAttempts = 0; btn.disabled = false; att.style.display = 'none'; document.getElementById('loginError').style.display = 'none'; }
+    }, 1000);
+  }
+  function togglePwd(){ const inp = document.getElementById('loginPass'); inp.type = inp.type === 'password' ? 'text' : 'password'; document.getElementById('eyeBtn').textContent = inp.type === 'password' ? '👁' : '🙈'; }
+
+  /* ---- ADMIN PANEL ---- */
+  function openAdmin(){ renderAdminPanel(); document.getElementById('adminPanel').classList.add('show'); }
+  function closeAdmin(){ document.getElementById('adminPanel').classList.remove('show'); }
+  function renderAdminPanel(){
+    const list = document.getElementById('adminAccountsList'); list.innerHTML = '';
+    list.innerHTML += `<div style="display:flex; justify-content:space-between; background:rgba(0,132,61,0.2); padding:12px; border-radius:8px; margin-bottom:8px;"><div><span style="background:#00843D; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; margin-right:8px;">Super Admin</span>${SUPER_ADMIN.user}</div></div>`;
+    ACCOUNTS.forEach((acc, i) => {
+      list.innerHTML += `<div style="display:flex; justify-content:space-between; background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; margin-bottom:8px;">
+        <div><span style="background:rgba(255,255,255,0.2); color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; margin-right:8px;">${acc.role}</span>${acc.user}</div>
+        <button onclick="deleteAccount(${i})" style="background:none; border:none; color:var(--err); cursor:pointer;">🗑</button>
+      </div>`;
+    });
+  }
+  function deleteAccount(i){ if(ACCOUNTS.length <= 1){ showToast('⚠ 1 compte requis'); return; } if(!confirm(`Supprimer "${ACCOUNTS[i].user}" ?`)) return; ACCOUNTS.splice(i,1); saveAccounts(ACCOUNTS); renderAdminPanel(); showToast('✓ Compte supprimé'); }
+  function addNewAccount(){
+    const u = document.getElementById('newUser').value.trim(); const p = document.getElementById('newPass').value.trim(); const r = document.getElementById('newRole').value.trim() || 'Utilisateur';
+    if(!u || !p){ showToast('⚠ Identifiant et mot de passe requis'); return; }
+    if(ACCOUNTS.find(a => a.user === u)){ showToast('⚠ Cet identifiant existe déjà'); return; }
+    ACCOUNTS.push({ user: u, pass: p, role: r }); saveAccounts(ACCOUNTS);
+    document.getElementById('newUser').value = ''; document.getElementById('newPass').value = ''; document.getElementById('newRole').value = '';
+    renderAdminPanel(); showToast('✓ Nouveau compte créé');
+  }
+  </script>
+
+  </body>
+  </html>
